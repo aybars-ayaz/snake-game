@@ -1,12 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <windows.h>
-#include <conio.h>
 #include <time.h>
+#include <ncurses.h>
+#include <unistd.h>
 
 int main()
 {
     srand(time(NULL));
+    initscr();              // ncurses ekranını başlat
+    noecho();               // basılan tuş ekranda yazılmasın
+    nodelay(stdscr, TRUE);  // getch beklemesin, tuş yoksa hemen ERR dönsün
     int x = 10;
     int y = 10;
     int dir_x = 0;
@@ -22,22 +25,22 @@ int main()
 
     while (!game_over)
     {
-        system("cls");
+        clear();
         for (int row = 0; row < 20; row++)
         {
             for (int column = 0; column < 20; column++)
             {
                 if (row == 0 || column == 0 || row == 19 || column == 19)
                 {
-                    printf("#");
+                    printw("#");
                 }
                 else if (row == y && column == x)
                 {
-                    printf("O");
+                    printw("O");
                 }
                 else if (row == food_y && column == food_x)
                 {
-                    printf("F");
+                    printw("F");
                 }
                 else
                 {
@@ -46,25 +49,23 @@ int main()
                     {
                         if (tail_x[i] == column && tail_y[i] == row)
                         {
-                            printf("o");
+                            printw("o");
                             is_flag = 1;
                             break;
                         }
                     }
                     if (is_flag == 0)
                     {
-                        printf(" ");
+                        printw(" ");
                     }
                 }
             }
-            printf("\n");
+            printw("\n");
         }
-        printf("Score: %d\n", score);
+        printw("Score: %d\n", score);
 
-        if (_kbhit())
-        {
-            tus = _getch();
-        }
+            tus = getch();
+
         switch (tus)
         {
         case 'w':
@@ -117,8 +118,9 @@ int main()
                 }
             }
         }
-        Sleep(200);
+        napms(200);
     }
-    system("cls");
+    endwin();   // ncurses ekranını kapat, normal terminale dön
+    clear();
     return 0;
 }
